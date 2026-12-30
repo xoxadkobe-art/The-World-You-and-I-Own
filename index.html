@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My Travel Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Top bar: list toggle, place search, theme -->
+  <header class="bar glass">
+    <button id="listBtn" aria-label="Show my places">☰</button>
+    <form id="geoForm">
+      <input id="geo" type="search" placeholder="Search a location" aria-label="Search a location" enterkeyhint="search">
+    </form>
+    <button id="themeBtn" aria-label="Toggle light or dark mode">◐</button>
+    <ul id="geoResults" class="glass"></ul>
+  </header>
+
+  <!-- Timeline: sidebar on desktop, bottom sheet on phones -->
+  <aside id="side" class="panel glass" hidden>
+    <div class="head"><h1>My Travel Map</h1><button data-close="side" aria-label="Close">✕</button></div>
+    <input id="filter" type="search" placeholder="Filter my places" aria-label="Filter my places">
+    <div class="row">
+      <select id="year" aria-label="Year"></select>
+      <select id="sort" aria-label="Order"><option value="-1">Newest first</option><option value="1">Oldest first</option></select>
+    </div>
+    <ul id="list"></ul>
+    <div class="row">
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+
+  <!-- Selected pin -->
+  <aside id="card" class="panel glass" hidden>
+    <div class="head"><h2 id="cTitle"></h2><button data-close="card" aria-label="Close">✕</button></div>
+    <p id="cDate" class="muted"></p>
+    <div id="gallery" class="strip"></div>
+    <p id="cNote"></p>
+    <div class="row"><button id="editBtn">Edit</button><button id="delBtn" class="danger">Delete</button></div>
+  </aside>
+
+  <!-- Add / edit form -->
+  <dialog id="editor">
+    <form id="pinForm">
+      <h2 id="formTitle"></h2>
+      <label>Title<input id="fTitle" required maxlength="100"></label>
+      <label>Date visited<input id="fDate" type="date" required></label>
+      <label>Note<textarea id="fNote" rows="3"></textarea></label>
+      <label id="drop">Drop photos here or tap to choose<input id="fPhotos" type="file" accept="image/*" multiple></label>
+      <div id="thumbs"></div>
+      <div class="row"><button type="button" id="cancelBtn">Cancel</button><button id="saveBtn" class="primary">Save pin</button></div>
+    </form>
+  </dialog>
+
+  <!-- Full-screen photos -->
+  <dialog id="lightbox">
+    <div id="slides" class="strip"></div>
+    <button id="prev" aria-label="Previous photo">‹</button>
+    <button id="next" aria-label="Next photo">›</button>
+    <button id="lbClose" aria-label="Close photos">✕</button>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

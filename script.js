@@ -1,0 +1,250 @@
+'use strict';
+const $ = id => document.getElementById(id);
+let db, pins = [], current = null, editing = null, photos = [];
+
+/* ---------- IndexedDB ---------- */
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('my-travel-map', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pins', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+// Run one transaction; resolves only after it has committed
+function tx(mode, work) {
+  return new Promise((res, rej) => {
+    const t = db.transaction('pins', mode);
+    const req = work(t.objectStore('pins'));
+    t.oncomplete = () => res(req && req.result);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+
+/* ---------- Helpers ---------- */
+function el(tag, props = {}, parent) {
+  const e = Object.assign(document.createElement(tag), props);
+  if (parent) parent.append(e);
+  return e;
+}
+let toastTimer;
+function toast(msg) {
+  $('toast').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').textContent = '', 3500);
+}
+const prettyDate = d => new Date(d + 'T00:00').toLocaleDateString(undefined, { dateStyle: 'long' });
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/* ---------- Map and theme ---------- */
+const map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([12.5, 122], 6);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+const markers = L.layerGroup().addTo(map);
+let tiles;
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+  if (tiles) tiles.remove();
+  tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${theme === 'dark' ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, {
+    maxZoom: 20,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  }).addTo(map);
+}
+let saved;
+try { saved = localStorage.getItem('theme'); } catch (e) {}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+map.on('click', e => { $('geoResults').replaceChildren(); openEditor(null, e.latlng.wrap()); });
+
+/* ---------- Timeline and markers ---------- */
+function render() {
+  const years = [...new Set(pins.map(p => p.date.slice(0, 4)))].sort().reverse();
+  const chosen = $('year').value;
+  $('year').replaceChildren(new Option('All years', ''), ...years.map(y => new Option(y, y)));
+  $('year').value = years.includes(chosen) ? chosen : '';
+  const q = $('filter').value.toLowerCase(), y = $('year').value, dir = Number($('sort').value);
+  const shown = pins
+    .filter(p => (p.title + ' ' + p.note).toLowerCase().includes(q) && p.date.startsWith(y))
+    .sort((a, b) => dir * a.date.localeCompare(b.date));
+  $('list').replaceChildren();
+  markers.clearLayers();
+  if (!shown.length) el('li', { textContent: pins.length ? 'No places match.' : 'No places yet. Tap the map to add one.', className: 'muted' }, $('list'));
+  shown.forEach(p => {
+    const b = el('button', { textContent: p.title }, el('li', {}, $('list')));
+    el('small', { textContent: prettyDate(p.date) }, b);
+    b.onclick = () => {
+      if (innerWidth <= 760) $('side').hidden = true;
+      showCard(p);
+      map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 13));
+    };
+    L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'dot', iconSize: [22, 22] }), title: p.title })
+      .on('click', () => showCard(p)).addTo(markers);
+  });
+}
+$('filter').oninput = $('year').onchange = $('sort').onchange = render;
+$('listBtn').onclick = () => { $('side').hidden = !$('side').hidden; if (innerWidth <= 760) $('card').hidden = true; };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).hidden = true);
+
+/* ---------- Pin card and lightbox ---------- */
+function showCard(p) {
+  current = p;
+  $('cTitle').textContent = p.title;
+  $('cDate').textContent = prettyDate(p.date);
+  $('cNote').textContent = p.note;
+  $('gallery').replaceChildren(...p.photos.map((src, i) => el('img', { src, alt: `${p.title}, photo ${i + 1}`, tabIndex: 0, onclick: () => openLightbox(i), onkeydown: e => e.key === 'Enter' && openLightbox(i) })));
+  $('gallery').scrollLeft = 0;
+  $('card').hidden = false;
+}
+$('editBtn').onclick = () => openEditor(current);
+$('delBtn').onclick = async () => {
+  if (!confirm(`Delete "${current.title}" and its photos?`)) return;
+  try {
+    await tx('readwrite', s => s.delete(current.id));
+    pins = pins.filter(p => p.id !== current.id);
+    $('card').hidden = true;
+    render();
+  } catch (e) { toast('Could not delete the pin.'); }
+};
+const slides = $('slides');
+function openLightbox(i) {
+  slides.replaceChildren(...current.photos.map(src => el('img', { src, alt: current.title })));
+  $('lightbox').showModal();
+  slides.scrollLeft = i * slides.clientWidth;
+}
+const step = n => slides.scrollBy({ left: n * slides.clientWidth, behavior: 'smooth' });
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('lbClose').onclick = () => $('lightbox').close();
+$('lightbox').onkeydown = e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
+
+/* ---------- Editor and photo compression ---------- */
+let session = 0, busy = 0;   // session discards photos that finish after the form closes
+function openEditor(pin, latlng, title = '') {
+  session++; busy = 0; $('saveBtn').disabled = false;
+  editing = pin || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), lat: latlng.lat, lng: latlng.lng };
+  photos = pin ? [...pin.photos] : [];
+  $('pinForm').reset();
+  $('formTitle').textContent = pin ? 'Edit pin' : 'Add pin';
+  $('fTitle').value = pin ? pin.title : title;
+  $('fDate').value = pin ? pin.date : today();
+  $('fNote').value = pin ? pin.note : '';
+  drawThumbs();
+  $('editor').showModal();
+}
+function drawThumbs() {
+  $('thumbs').replaceChildren(...photos.map((src, i) => {
+    const box = el('div');
+    el('img', { src, alt: `Photo ${i + 1}` }, box);
+    el('button', { type: 'button', textContent: '✕', ariaLabel: `Remove photo ${i + 1}`, onclick: () => { photos.splice(i, 1); drawThumbs(); } }, box);
+    return box;
+  }));
+}
+// Resize to at most 1600px and re-encode as JPEG
+function compress(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = el('canvas', { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+async function addFiles(files) {
+  const mine = session;
+  busy++; $('saveBtn').disabled = true;
+  for (const f of files) {
+    try {
+      const data = await compress(f);
+      if (mine !== session) return;
+      photos.push(data); drawThumbs();
+    } catch (e) { toast(`Couldn't read ${f.name}. Try a JPG or PNG.`); }
+  }
+  if (mine === session && --busy === 0) $('saveBtn').disabled = false;
+}
+$('fPhotos').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); };
+$('cancelBtn').onclick = () => $('editor').close();
+$('editor').onclose = () => session++;
+$('pinForm').onsubmit = async e => {
+  e.preventDefault();
+  const title = $('fTitle').value.trim();
+  if (!title) return toast('Add a title first.');
+  const pin = { ...editing, title, date: $('fDate').value, note: $('fNote').value.trim(), photos: [...photos] };
+  try {
+    await tx('readwrite', s => s.put(pin));
+  } catch (err) { return toast('Could not save. Your device storage may be full.'); }
+  pins = pins.filter(p => p.id !== pin.id).concat(pin);
+  $('editor').close();
+  render(); showCard(pin);
+};
+
+/* ---------- Location search (Nominatim: on Enter only, per its usage policy) ---------- */
+let lastSearch = 0;
+$('geoForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('geo').value.trim();
+  if (!q || Date.now() - lastSearch < 1100) return;
+  lastSearch = Date.now();
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' + encodeURIComponent(q));
+    if (!r.ok) throw new Error(r.status);
+    const found = await r.json();
+    if (!found.length) toast('No places found.');
+    $('geoResults').replaceChildren(...found.map(f => {
+      const li = el('li');
+      el('button', { textContent: f.display_name, onclick: () => {
+        const ll = { lat: Number(f.lat), lng: Number(f.lon) };
+        $('geoResults').replaceChildren();
+        map.flyTo(ll, 15);
+        openEditor(null, ll, f.display_name.split(',')[0]);
+      } }, li);
+      return li;
+    }));
+  } catch (err) { toast('Search failed. Check your connection.'); }
+};
+$('geo').oninput = () => $('geoResults').replaceChildren();
+
+/* ---------- Backup ---------- */
+$('exportBtn').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, pins })], { type: 'application/json' }));
+  el('a', { href: url, download: `travel-map-${today()}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+$('importBtn').onclick = () => $('importFile').click();
+const valid = p => p && typeof p.id === 'string' && typeof p.title === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.date) &&
+  Number.isFinite(p.lat) && Number.isFinite(p.lng) && typeof p.note === 'string' &&
+  Array.isArray(p.photos) && p.photos.every(s => typeof s === 'string' && s.startsWith('data:image/'));
+$('importFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const list = JSON.parse(await file.text()).pins;
+    if (!Array.isArray(list) || !list.every(valid)) throw new Error('bad file');
+    await tx('readwrite', s => { list.forEach(p => s.put(p)); });
+    pins = await tx('readonly', s => s.getAll());
+    $('card').hidden = true;
+    render();
+    toast(`Imported ${list.length} pins.`);
+  } catch (err) { toast('Import failed. Choose a backup made by this app.'); }
+};
+
+/* ---------- Start ---------- */
+(async () => {
+  try {
+    db = await openDB();
+    pins = await tx('readonly', s => s.getAll());
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch (e) { toast('Storage is unavailable. Pins cannot be saved in this browser mode.'); }
+  render();
+})();
