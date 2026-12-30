@@ -94,7 +94,7 @@ function render() {
       const btn = el('button', { textContent: p.title }, el('li', {}, $('list')));
       el('small', { textContent: prettyDate(p.date) }, btn);
       btn.onclick = () => {
-        if (innerWidth <= 760) $('side').hidden = true;
+        if (phone.matches) collapse(true);
         showCard(p);
         map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 16));
       };
@@ -104,8 +104,28 @@ function render() {
   });
 }
 $('filter').oninput = $('type').onchange = $('year').onchange = $('sort').onchange = render;
-$('listBtn').onclick = () => { $('side').hidden = !$('side').hidden; if (innerWidth <= 760) $('card').hidden = true; };
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).hidden = true);
+// On phones the list is a bottom sheet that stays visible and expands on tap
+const phone = matchMedia('(max-width:760px), (max-width:1000px) and (max-height:500px)');
+function collapse(min) {
+  $('side').classList.toggle('min', min);
+  const btn = document.querySelector('[data-close="side"]');
+  btn.textContent = min ? '▲' : '✕';
+  btn.setAttribute('aria-label', min ? 'Show my places' : 'Close my places');
+}
+function openSheet() { $('card').hidden = true; collapse(false); }
+$('listBtn').onclick = () => {
+  if (!phone.matches) $('side').hidden = !$('side').hidden;
+  else if ($('side').classList.contains('min')) openSheet();
+  else collapse(true);
+};
+document.querySelector('#side .head').onclick = event => {
+  if (phone.matches && $('side').classList.contains('min')) openSheet();
+  else if (event.target.closest('button')) phone.matches ? collapse(true) : $('side').hidden = true;
+};
+document.querySelector('[data-close="card"]').onclick = () => $('card').hidden = true;
+// Reset the layout on load and when rotating between phone and wide layouts
+function layout() { $('side').hidden = false; collapse(phone.matches); }
+phone.addEventListener('change', layout);
 
 /* ---------- Pin card and lightbox ---------- */
 function showCard(p) {
@@ -263,8 +283,7 @@ $('importFile').onchange = async e => {
 };
 
 /* ---------- Start ---------- */
-// The places sidebar starts open on wide screens
-$('side').hidden = innerWidth <= 760;
+layout();
 
 (async () => {
   try {
