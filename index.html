@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My Travel Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div id="map"></div>
@@ -35,13 +35,6 @@
       <button id="importBtn">Import backup</button>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
-  </aside>
-
-  <!-- Wishlist: places still to visit -->
-  <aside id="wish" class="panel glass min">
-    <div class="head"><h2 id="wTitle">⭐ Wishlist</h2><button id="wToggle" aria-label="Open wishlist">▼</button></div>
-    <form id="wForm" class="row"><input id="wInput" placeholder="A place to visit" aria-label="A place to visit" maxlength="100" required><button class="primary">Add</button></form>
-    <ul id="wList"></ul>
   </aside>
 
   <!-- Selected pin -->
@@ -77,6 +70,6 @@
 
   <div id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
