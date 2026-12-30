@@ -1,0 +1,338 @@
+{
+ "version": 1,
+ "pins": [
+  {
+   "id": "sheet-1-2",
+   "lat": 14.9652625,
+   "lng": 120.6334531,
+   "title": "Guagua plaza burgos",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396590002de3b57:0x27ed6dc42d62833b",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-3",
+   "lat": 14.9661008,
+   "lng": 120.6329344,
+   "title": "La Moderna Bakery",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396599b981bc56d:0xd72fa1defe7db8",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-4",
+   "lat": 14.9959482,
+   "lng": 120.6417393,
+   "title": "The Granary Private Villas",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f728ac2da935:0x604ec8201b70509c",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-5",
+   "lat": 14.9751871,
+   "lng": 120.6491474,
+   "title": "Baby Fab Eatery",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x339659c2a359282b:0x5f999c2c8a0c8bc2",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-6",
+   "lat": 15.0521101,
+   "lng": 120.6988696,
+   "title": "SM City Pampanga",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f7ff2f51c979:0xf40c90a1525fd490",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-7",
+   "lat": 15.0401846,
+   "lng": 120.6727703,
+   "title": "Cafe 101 ELITE",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f7003dd579cb:0x38f8b124fe03b517",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-8",
+   "lat": 15.0471483,
+   "lng": 120.670232,
+   "title": "Unknown Smash Burger",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f7003f0bf421:0x26bfb6031778fbef",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-9",
+   "lat": 15.1097476,
+   "lng": 120.6116998,
+   "title": "Jungle Base Grounds - Coffee",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f33da811e843:0xc2046967fc09f752",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-10",
+   "lat": 15.1167455,
+   "lng": 120.6071709,
+   "title": "Hakone matcha + mochi",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f300279924eb:0x57182cd35e5b6269",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-11",
+   "lat": 15.1171633,
+   "lng": 120.6066103,
+   "title": "Paya St. Coffee - Orchard",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f3001b028a35:0x1724b7f83031848f",
+   "photos": []
+  },
+  {
+   "id": "sheet-1-12",
+   "lat": 15.1459978,
+   "lng": 120.5679214,
+   "title": "Rock N Bowl Angeles",
+   "date": "2026-12-30",
+   "note": "Pampanga. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396f3fb8a23c873:0xe560cd64fb84e469",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-2",
+   "lat": 14.5543675,
+   "lng": 120.9896136,
+   "title": "SMDC Coast Residences",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cbfd15d0a7d3:0x428679b1d994ea96",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-3",
+   "lat": 14.568313,
+   "lng": 120.9927328,
+   "title": "Kaizen Suites",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c9a2380f2465:0x47eee88081705011",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-4",
+   "lat": 14.5352903,
+   "lng": 120.9822718,
+   "title": "SM Mall of Asia",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cbfc84288ed7:0xe842057d2e701f9b",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-5",
+   "lat": 14.5328302,
+   "lng": 120.9824917,
+   "title": "IKEA Pasay City",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cb724c8d166f:0x8c41b4be44a68e80",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-6",
+   "lat": 14.5314096,
+   "lng": 120.9801704,
+   "title": "Umi Matsu Japanese Restaurant S Maison",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cb44438b9ef1:0xb2451899d3b2bb6f",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-7",
+   "lat": 14.5588037,
+   "lng": 120.9962155,
+   "title": "Ellipsis Cocktail Lounge",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c974ba4e15bb:0x3adfb150e049d312",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-8",
+   "lat": 14.5589292,
+   "lng": 121.0012487,
+   "title": "Dom's Chicken Inasal House",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c900502b13f9:0xc4627fe481a4ee21",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-9",
+   "lat": 14.5647642,
+   "lng": 120.9931652,
+   "title": "De La Salle University Manila",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c97ed286459b:0x5927068d997eae2a",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-10",
+   "lat": 14.6098055,
+   "lng": 120.9895794,
+   "title": "University of Santo Tomas",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c9fe311ece61:0xfff13cf2f4387bc9",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-11",
+   "lat": 14.5988806,
+   "lng": 120.9917563,
+   "title": "Centro Escolar University",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c9f763bcb241:0xb4c5e2f40c75bd74",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-12",
+   "lat": 14.5758375,
+   "lng": 120.9839388,
+   "title": "Robinsons Place Manila",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397ca291d37a877:0x521822decfe229a6",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-13",
+   "lat": 14.5755501,
+   "lng": 120.9820418,
+   "title": "Al Qaysar - مطعم القيصر",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397ca2ed33bb42d:0x7710134e8f472cd7",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-14",
+   "lat": 14.601192,
+   "lng": 120.9750065,
+   "title": "Binondo",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397ca102d348909:0xedab2029354edff8",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-15",
+   "lat": 14.60314,
+   "lng": 120.9734276,
+   "title": "Lucky Chinatown Mall",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cbc3628adb2f:0x1e657229acafb13a",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-16",
+   "lat": 14.6034254,
+   "lng": 120.9763434,
+   "title": "Old Saigon Binondo- Vietnamese restaurant",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cbb47bd66fcd:0xc393786830e8300e",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-17",
+   "lat": 14.604033,
+   "lng": 120.9744298,
+   "title": "Pristine Hotel",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397ca0f0c053173:0xb6492f71b92bb594",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-18",
+   "lat": 14.612665,
+   "lng": 120.9862177,
+   "title": "Oriental Zen Suites - Manila",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397b5fe35705a23:0xcf27e4f27b49c090",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-19",
+   "lat": 14.6181557,
+   "lng": 120.9856718,
+   "title": "SM City San Lazaro",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397b50e7b1ae889:0xc2f5eb9b2d04cf9a",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-20",
+   "lat": 14.5275159,
+   "lng": 121.0264652,
+   "title": "Fort Bonifacio",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c8f3fa2994af:0x89c988af4760e40a",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-21",
+   "lat": 14.5573752,
+   "lng": 121.0227371,
+   "title": "Makati City",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c90264a0ed01:0x2b066ed57830cace",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-22",
+   "lat": 14.5306317,
+   "lng": 121.0575482,
+   "title": "Taguig",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397cf4a54fe3001:0x2fae7af0a998d2ad",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-23",
+   "lat": 14.5537284,
+   "lng": 121.0510496,
+   "title": "Khao Khai Thai Chicken House - Crossroads",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c9c9bf0dc307:0x7425d751bc4217b0",
+   "photos": []
+  },
+  {
+   "id": "sheet-3-24",
+   "lat": 14.6316736,
+   "lng": 121.0346578,
+   "title": "Tomas Morato Avenue",
+   "date": "2026-12-30",
+   "note": "Manila / Metro Manila. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3397b7b350156bdd:0x926e828ec16a1c60",
+   "photos": []
+  },
+  {
+   "id": "sheet-5-2",
+   "lat": 14.8230327,
+   "lng": 120.3008615,
+   "title": "Royal Duty Free",
+   "date": "2026-12-30",
+   "note": "Subic. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x339671a63f73d2bf:0x783c3f538ad5c135",
+   "photos": []
+  },
+  {
+   "id": "sheet-7-2",
+   "lat": 14.8590979,
+   "lng": 120.4712238,
+   "title": "The Beanery Dinalupihan Bataan",
+   "date": "2026-12-30",
+   "note": "Bataan. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396662f8fc632c3:0xfc4cac82e3b34d89",
+   "photos": []
+  },
+  {
+   "id": "sheet-7-3",
+   "lat": 14.7991487,
+   "lng": 120.4891983,
+   "title": "KDR Adventure Camp",
+   "date": "2026-12-30",
+   "note": "Bataan. Visit date not set yet.\nhttps://www.google.com/maps/place//data=!4m2!3m1!1s0x3396690432cdf08f:0xdcae731a2e8073cd",
+   "photos": []
+  }
+ ]
+}

@@ -246,4 +246,22 @@ $('importFile').onchange = async e => {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { toast('Storage is unavailable. Pins cannot be saved in this browser mode.'); }
   render();
+  await loadSharedPlaces();
 })();
+
+// Add places from the repository file once each, so edited or deleted pins stay that way
+async function loadSharedPlaces() {
+  if (!db) return;
+  try {
+    const r = await fetch('my-places-import.json', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const done = JSON.parse(localStorage.getItem('seeded') || '[]');
+    const fresh = (await r.json()).pins.filter(p => valid(p) && !done.includes(p.id));
+    if (!fresh.length) return;
+    const add = fresh.filter(p => !pins.some(x => x.id === p.id));
+    await tx('readwrite', s => { add.forEach(p => s.put(p)); });
+    pins = pins.concat(add);
+    localStorage.setItem('seeded', JSON.stringify(done.concat(fresh.map(p => p.id))));
+    render();
+  } catch (e) { toast('Could not load the shared places.'); }
+}
