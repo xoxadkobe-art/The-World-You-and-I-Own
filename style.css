@@ -72,3 +72,6 @@ dialog::backdrop { background:rgba(0,0,0,.45); }
   .panel { top:auto; left:0 !important; right:0 !important; bottom:0; width:100%; max-height:62dvh; border-radius:22px 22px 0 0; padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
+/* Darken the map tiles in dark mode */
+:root[data-theme="dark"] .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }

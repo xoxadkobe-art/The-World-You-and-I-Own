@@ -40,15 +40,14 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 const map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([12.5, 122], 6);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 const markers = L.layerGroup().addTo(map);
-let tiles;
+// OpenStreetMap tiles need no API key; dark mode is done with a CSS filter
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('theme', theme); } catch (e) {}
-  if (tiles) tiles.remove();
-  tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${theme === 'dark' ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, {
-    maxZoom: 20,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
 }
 let saved;
 try { saved = localStorage.getItem('theme'); } catch (e) {}
