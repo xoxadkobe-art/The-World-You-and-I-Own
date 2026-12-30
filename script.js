@@ -2,6 +2,20 @@
 const $ = id => document.getElementById(id);
 let db, pins = [], current = null, editing = null, photos = [];
 
+/* ---------- Place types ---------- */
+const TYPES = {
+  food:   ['🍽️', 'Food places & cafes', '#ff9500'],
+  shop:   ['🛍️', 'Grocery & shopping malls', '#af52de'],
+  hotel:  ['🏨', 'Hotels & accommodations', '#007aff'],
+  park:   ['🌳', 'Parks & recreation', '#34c759'],
+  school: ['🎓', 'Universities & schools', '#ff3b30'],
+  area:   ['🏙️', 'Cities, districts & areas', '#5ac8fa'],
+  other:  ['📍', 'Other', '#8e8e93']
+};
+// Types for the imported pins, by ID, so pins already saved in a browser get them too
+const PRESET = {"sheet-1-2":"park","sheet-1-3":"food","sheet-1-4":"hotel","sheet-1-5":"food","sheet-1-6":"shop","sheet-1-7":"food","sheet-1-8":"food","sheet-1-9":"food","sheet-1-10":"food","sheet-1-11":"food","sheet-1-12":"park","sheet-3-2":"hotel","sheet-3-3":"hotel","sheet-3-4":"shop","sheet-3-5":"shop","sheet-3-6":"food","sheet-3-7":"food","sheet-3-8":"food","sheet-3-9":"school","sheet-3-10":"school","sheet-3-11":"school","sheet-3-12":"shop","sheet-3-13":"food","sheet-3-14":"area","sheet-3-15":"shop","sheet-3-16":"food","sheet-3-17":"hotel","sheet-3-18":"hotel","sheet-3-19":"shop","sheet-3-20":"area","sheet-3-21":"area","sheet-3-22":"area","sheet-3-23":"food","sheet-3-24":"area","sheet-5-2":"shop","sheet-7-2":"food","sheet-7-3":"park"};
+const typeOf = p => Object.hasOwn(TYPES, p.category) ? p.category : PRESET[p.id] || 'other';
+
 /* ---------- IndexedDB ---------- */
 function openDB() {
   return new Promise((res, rej) => {
@@ -56,6 +70,9 @@ $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme ==
 map.on('click', e => { $('geoResults').replaceChildren(); openEditor(null, e.latlng.wrap()); });
 
 /* ---------- Timeline and markers ---------- */
+const typeOptions = () => Object.entries(TYPES).map(([k, [icon, name]]) => new Option(`${icon} ${name}`, k));
+$('type').append(...typeOptions());
+$('fType').append(...typeOptions());
 function render() {
   const years = [...new Set(pins.map(p => p.date.slice(0, 4)))].sort().reverse();
   const chosen = $('year').value;
@@ -63,24 +80,30 @@ function render() {
   $('year').value = years.includes(chosen) ? chosen : '';
   const q = $('filter').value.toLowerCase(), y = $('year').value, dir = Number($('sort').value);
   const shown = pins
-    .filter(p => (p.title + ' ' + p.note).toLowerCase().includes(q) && p.date.startsWith(y))
-    .sort((a, b) => dir * a.date.localeCompare(b.date));
+    .filter(p => (p.title + ' ' + p.note).toLowerCase().includes(q) && p.date.startsWith(y) && (!$('type').value || typeOf(p) === $('type').value))
+    .sort((a, b) => dir * a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   $('list').replaceChildren();
   markers.clearLayers();
   if (!shown.length) el('li', { textContent: pins.length ? 'No places match.' : 'No places yet. Tap the map to add one.', className: 'muted' }, $('list'));
-  shown.forEach(p => {
-    const b = el('button', { textContent: p.title }, el('li', {}, $('list')));
-    el('small', { textContent: prettyDate(p.date) }, b);
-    b.onclick = () => {
-      if (innerWidth <= 760) $('side').hidden = true;
-      showCard(p);
-      map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 13));
-    };
-    L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'dot', iconSize: [22, 22] }), title: p.title })
-      .on('click', () => showCard(p)).addTo(markers);
+  // One section per type in the sidebar, each with its own icon on the map
+  Object.entries(TYPES).forEach(([key, [icon, name, color]]) => {
+    const group = shown.filter(p => typeOf(p) === key);
+    if (!group.length) return;
+    el('li', { textContent: `${icon} ${name} (${group.length})`, className: 'group' }, $('list'));
+    group.forEach(p => {
+      const btn = el('button', { textContent: p.title }, el('li', {}, $('list')));
+      el('small', { textContent: prettyDate(p.date) }, btn);
+      btn.onclick = () => {
+        if (innerWidth <= 760) $('side').hidden = true;
+        showCard(p);
+        map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 16));
+      };
+      const pinIcon = L.divIcon({ className: 'marker', html: `<span style="background:${color}">${icon}</span>`, iconSize: [36, 36] });
+      L.marker([p.lat, p.lng], { icon: pinIcon, title: p.title }).on('click', () => showCard(p)).addTo(markers);
+    });
   });
 }
-$('filter').oninput = $('year').onchange = $('sort').onchange = render;
+$('filter').oninput = $('type').onchange = $('year').onchange = $('sort').onchange = render;
 $('listBtn').onclick = () => { $('side').hidden = !$('side').hidden; if (innerWidth <= 760) $('card').hidden = true; };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).hidden = true);
 
@@ -88,7 +111,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dat
 function showCard(p) {
   current = p;
   $('cTitle').textContent = p.title;
-  $('cDate').textContent = prettyDate(p.date);
+  $('cDate').textContent = `${TYPES[typeOf(p)][0]} ${TYPES[typeOf(p)][1]}, ${prettyDate(p.date)}`;
   $('cNote').textContent = p.note;
   $('gallery').replaceChildren(...p.photos.map((src, i) => el('img', { src, alt: `${p.title}, photo ${i + 1}`, tabIndex: 0, onclick: () => openLightbox(i), onkeydown: e => e.key === 'Enter' && openLightbox(i) })));
   $('gallery').scrollLeft = 0;
@@ -127,6 +150,7 @@ function openEditor(pin, latlng, title = '') {
   $('fTitle').value = pin ? pin.title : title;
   $('fDate').value = pin ? pin.date : today();
   $('fNote').value = pin ? pin.note : '';
+  $('fType').value = pin ? typeOf(pin) : 'other';
   drawThumbs();
   $('editor').showModal();
 }
@@ -178,7 +202,7 @@ $('pinForm').onsubmit = async e => {
   e.preventDefault();
   const title = $('fTitle').value.trim();
   if (!title) return toast('Add a title first.');
-  const pin = { ...editing, title, date: $('fDate').value, note: $('fNote').value.trim(), photos: [...photos] };
+  const pin = { ...editing, title, date: $('fDate').value, category: $('fType').value, note: $('fNote').value.trim(), photos: [...photos] };
   try {
     await tx('readwrite', s => s.put(pin));
   } catch (err) { return toast('Could not save. Your device storage may be full.'); }
@@ -239,6 +263,9 @@ $('importFile').onchange = async e => {
 };
 
 /* ---------- Start ---------- */
+// The places sidebar starts open on wide screens
+$('side').hidden = innerWidth <= 760;
+
 (async () => {
   try {
     db = await openDB();

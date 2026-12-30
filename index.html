@@ -24,6 +24,7 @@
   <aside id="side" class="panel glass" hidden>
     <div class="head"><h1>My Travel Map</h1><button data-close="side" aria-label="Close">✕</button></div>
     <input id="filter" type="search" placeholder="Filter my places" aria-label="Filter my places">
+    <select id="type" aria-label="Type of place"><option value="">All types</option></select>
     <div class="row">
       <select id="year" aria-label="Year"></select>
       <select id="sort" aria-label="Order"><option value="-1">Newest first</option><option value="1">Oldest first</option></select>
@@ -50,6 +51,7 @@
     <form id="pinForm">
       <h2 id="formTitle"></h2>
       <label>Title<input id="fTitle" required maxlength="100"></label>
+      <label>Type of place<select id="fType"></select></label>
       <label>Date visited<input id="fDate" type="date" required></label>
       <label>Note<textarea id="fNote" rows="3"></textarea></label>
       <label id="drop">Drop photos here or tap to choose<input id="fPhotos" type="file" accept="image/*" multiple></label>
