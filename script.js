@@ -52,7 +52,7 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 
 /* ---------- Map and theme ---------- */
 const map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([12.5, 122], 6);
-L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.control.zoom({ position: 'topright' }).addTo(map);
 const markers = L.layerGroup().addTo(map);
 // OpenStreetMap tiles need no API key; dark mode is done with a CSS filter
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -69,18 +69,71 @@ setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' :
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 map.on('click', e => { $('geoResults').replaceChildren(); openEditor(null, e.latlng.wrap()); });
 
+/* ---------- Country, region and city ---------- */
+const PLACE = ['country', 'region', 'city'];
+const ALL = { country: 'All countries', region: 'All regions', city: 'All cities' };
+// Each dropdown lists only what exists under the choices above it
+function fillPlaces() {
+  let pool = pins;
+  PLACE.forEach(k => {
+    const chosen = $(k).value;
+    const values = [...new Set(pool.map(p => p[k]).filter(Boolean))].sort();
+    $(k).replaceChildren(new Option(ALL[k], ''), ...values.map(v => new Option(v, v)));
+    $(k).value = values.includes(chosen) ? chosen : '';
+    if ($(k).value) pool = pool.filter(p => p[k] === $(k).value);
+  });
+}
+const inPlace = p => PLACE.every(k => !$(k).value || p[k] === $(k).value);
+
+// Look up missing locations from coordinates, one per second (Nominatim's limit), and save them
+let locating = false;
+async function locate() {
+  if (locating || !db) return;
+  locating = true;
+  const tried = new Set();
+  let next;
+  while ((next = pins.find(p => !p.located && !tried.has(p.id) && PLACE.some(k => !p[k])))) {
+    tried.add(next.id);
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=en&lat=${next.lat}&lon=${next.lng}`);
+      if (!r.ok) throw new Error(r.status);
+      const a = (await r.json()).address || {};
+      const now = pins.find(p => p.id === next.id);   // may have been edited or deleted meanwhile
+      if (now) {
+        const updated = { ...now, located: true,
+          country: now.country || a.country || '',
+          region: now.region || a.region || a.state || '',
+          city: now.city || a.city || a.town || a.municipality || a.county || '' };
+        await tx('readwrite', st => st.put(updated));
+        pins = pins.map(p => p.id === updated.id ? updated : p);
+        if (current && current.id === updated.id) current = updated;
+        render();
+      }
+    } catch (e) { toast('Could not look up some locations. Reload to try again.'); break; }
+    await new Promise(done => setTimeout(done, 1100));
+  }
+  locating = false;
+}
+// Choosing a place filters the list and zooms the map to what's left
+PLACE.forEach(k => $(k).onchange = () => {
+  render();
+  const found = pins.filter(inPlace);
+  if (found.length) map.fitBounds(found.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 15 });
+});
+
 /* ---------- Timeline and markers ---------- */
 const typeOptions = () => Object.entries(TYPES).map(([k, [icon, name]]) => new Option(`${icon} ${name}`, k));
 $('type').append(...typeOptions());
 $('fType').append(...typeOptions());
 function render() {
+  fillPlaces();
   const years = [...new Set(pins.map(p => p.date.slice(0, 4)))].sort().reverse();
   const chosen = $('year').value;
   $('year').replaceChildren(new Option('All years', ''), ...years.map(y => new Option(y, y)));
   $('year').value = years.includes(chosen) ? chosen : '';
   const q = $('filter').value.toLowerCase(), y = $('year').value, dir = Number($('sort').value);
   const shown = pins
-    .filter(p => (p.title + ' ' + p.note).toLowerCase().includes(q) && p.date.startsWith(y) && (!$('type').value || typeOf(p) === $('type').value))
+    .filter(p => inPlace(p) && (p.title + ' ' + p.note).toLowerCase().includes(q) && p.date.startsWith(y) && (!$('type').value || typeOf(p) === $('type').value))
     .sort((a, b) => dir * a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   $('list').replaceChildren();
   markers.clearLayers();
@@ -104,28 +157,85 @@ function render() {
   });
 }
 $('filter').oninput = $('type').onchange = $('year').onchange = $('sort').onchange = render;
-// On phones the list is a bottom sheet that stays visible and expands on tap
+// Floating boxes: collapsible, and draggable by their header
 const phone = matchMedia('(max-width:760px), (max-width:1000px) and (max-height:500px)');
-function collapse(min) {
-  $('side').classList.toggle('min', min);
-  const btn = document.querySelector('[data-close="side"]');
-  btn.textContent = min ? '▲' : '✕';
-  btn.setAttribute('aria-label', min ? 'Show my places' : 'Close my places');
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+
+function collapse(min, id = 'side') {
+  const box = $(id), btn = box.querySelector('.head button');
+  box.classList.toggle('min', min);
+  btn.textContent = min ? '▼' : '✕';
+  btn.setAttribute('aria-label', min ? 'Open' : 'Close');
 }
-function openSheet() { $('card').hidden = true; collapse(false); }
-$('listBtn').onclick = () => {
-  if (!phone.matches) $('side').hidden = !$('side').hidden;
-  else if ($('side').classList.contains('min')) openSheet();
-  else collapse(true);
-};
-document.querySelector('#side .head').onclick = event => {
-  if (phone.matches && $('side').classList.contains('min')) openSheet();
-  else if (event.target.closest('button')) phone.matches ? collapse(true) : $('side').hidden = true;
-};
+
+let top_ = 500;
+function draggable(box) {
+  const head = box.querySelector('.head');
+  let pos = read('pos-' + box.id), start = null, moved = false;
+  // Keep the whole box on screen
+  const place = (x, y) => {
+    box.style.left = Math.max(0, Math.min(x, innerWidth - box.offsetWidth)) + 'px';
+    box.style.top = Math.max(0, Math.min(y, innerHeight - box.offsetHeight)) + 'px';
+    box.style.right = 'auto';
+  };
+  const fit = () => { if (box.offsetWidth) place(pos ? pos.x : box.offsetLeft, pos ? pos.y : box.offsetTop); };
+  head.onpointerdown = e => {
+    moved = false;
+    box.style.zIndex = ++top_;
+    if (e.target.closest('button')) return;
+    start = { x: e.clientX, y: e.clientY, left: box.offsetLeft, top: box.offsetTop };
+    head.setPointerCapture(e.pointerId);
+  };
+  head.onpointermove = e => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    moved = true;
+    place(start.left + dx, start.top + dy);
+  };
+  head.onpointerup = head.onpointercancel = () => {
+    if (start && moved) { pos = { x: box.offsetLeft, y: box.offsetTop }; store('pos-' + box.id, pos); }
+    start = null;
+  };
+  // A tap (not a drag) on a collapsed header opens it
+  head.addEventListener('click', e => {
+    if (e.target.closest('button') || moved || !box.classList.contains('min')) return;
+    collapse(false, box.id);
+  });
+  new ResizeObserver(fit).observe(box);
+  addEventListener('resize', fit);
+}
+['side', 'card', 'wish'].forEach(id => draggable($(id)));
+
+['side', 'wish'].forEach(id => $(id).querySelector('.head button').onclick = () => collapse(!$(id).classList.contains('min'), id));
 document.querySelector('[data-close="card"]').onclick = () => $('card').hidden = true;
-// Reset the layout on load and when rotating between phone and wide layouts
-function layout() { $('side').hidden = false; collapse(phone.matches); }
-phone.addEventListener('change', layout);
+$('listBtn').onclick = () => {
+  const open = $('side').classList.contains('min');
+  if (open && phone.matches) $('card').hidden = true;
+  collapse(!open);
+};
+function layout() { $('side').hidden = false; collapse(phone.matches); collapse(true, 'wish'); }
+
+/* ---------- Wishlist ---------- */
+let wishes = read('wishlist') || [];
+function drawWishes() {
+  store('wishlist', wishes);
+  $('wTitle').textContent = `⭐ Wishlist (${wishes.length})`;
+  $('wList').replaceChildren(...wishes.map(name => {
+    const li = el('li');
+    // Tap the name to find it on the map and pin it
+    el('button', { textContent: name, onclick: () => { collapse(true, 'wish'); $('geo').value = name; $('geoForm').requestSubmit(); } }, li);
+    el('button', { textContent: '✕', ariaLabel: `Remove ${name}`, onclick: () => { wishes = wishes.filter(w => w !== name); drawWishes(); } }, li);
+    return li;
+  }));
+}
+function addWishes(names) {
+  wishes = [...new Set(wishes.concat(names.filter(n => typeof n === 'string' && n.trim()).map(n => n.trim())))];
+  drawWishes();
+}
+$('wForm').onsubmit = e => { e.preventDefault(); addWishes([$('wInput').value]); $('wForm').reset(); };
+drawWishes();
 
 /* ---------- Pin card and lightbox ---------- */
 function showCard(p) {
@@ -136,6 +246,7 @@ function showCard(p) {
   $('gallery').replaceChildren(...p.photos.map((src, i) => el('img', { src, alt: `${p.title}, photo ${i + 1}`, tabIndex: 0, onclick: () => openLightbox(i), onkeydown: e => e.key === 'Enter' && openLightbox(i) })));
   $('gallery').scrollLeft = 0;
   $('card').hidden = false;
+  $('card').style.zIndex = ++top_;   // bring to the front
 }
 $('editBtn').onclick = () => openEditor(current);
 $('delBtn').onclick = async () => {
@@ -171,6 +282,7 @@ function openEditor(pin, latlng, title = '') {
   $('fDate').value = pin ? pin.date : today();
   $('fNote').value = pin ? pin.note : '';
   $('fType').value = pin ? typeOf(pin) : 'other';
+  PLACE.forEach(k => $(k + 'Input').value = (pin && pin[k]) || '');
   drawThumbs();
   $('editor').showModal();
 }
@@ -222,13 +334,15 @@ $('pinForm').onsubmit = async e => {
   e.preventDefault();
   const title = $('fTitle').value.trim();
   if (!title) return toast('Add a title first.');
-  const pin = { ...editing, title, date: $('fDate').value, category: $('fType').value, note: $('fNote').value.trim(), photos: [...photos] };
+  const pin = { ...editing, title, date: $('fDate').value, category: $('fType').value,
+    country: $('countryInput').value.trim(), region: $('regionInput').value.trim(), city: $('cityInput').value.trim(), located: false, note: $('fNote').value.trim(), photos: [...photos] };
   try {
     await tx('readwrite', s => s.put(pin));
   } catch (err) { return toast('Could not save. Your device storage may be full.'); }
   pins = pins.filter(p => p.id !== pin.id).concat(pin);
   $('editor').close();
   render(); showCard(pin);
+  locate();
 };
 
 /* ---------- Location search (Nominatim: on Enter only, per its usage policy) ---------- */
@@ -259,7 +373,7 @@ $('geo').oninput = () => $('geoResults').replaceChildren();
 
 /* ---------- Backup ---------- */
 $('exportBtn').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, pins })], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, pins, wishlist: wishes })], { type: 'application/json' }));
   el('a', { href: url, download: `travel-map-${today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
@@ -272,13 +386,15 @@ $('importFile').onchange = async e => {
   e.target.value = '';
   if (!file) return;
   try {
-    const list = JSON.parse(await file.text()).pins;
+    const data = JSON.parse(await file.text()), list = data.pins;
     if (!Array.isArray(list) || !list.every(valid)) throw new Error('bad file');
     await tx('readwrite', s => { list.forEach(p => s.put(p)); });
     pins = await tx('readonly', s => s.getAll());
     $('card').hidden = true;
     render();
+    if (Array.isArray(data.wishlist)) addWishes(data.wishlist);
     toast(`Imported ${list.length} pins.`);
+    locate();
   } catch (err) { toast('Import failed. Choose a backup made by this app.'); }
 };
 
@@ -293,6 +409,7 @@ layout();
   } catch (e) { toast('Storage is unavailable. Pins cannot be saved in this browser mode.'); }
   render();
   await loadSharedPlaces();
+  locate();
 })();
 
 // Add places from the repository file once each, so edited or deleted pins stay that way

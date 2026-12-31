@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My Travel Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div id="map"></div>
@@ -24,6 +24,9 @@
   <aside id="side" class="panel glass" hidden>
     <div class="head"><h1>My Travel Map</h1><button data-close="side" aria-label="Close">✕</button></div>
     <input id="filter" type="search" placeholder="Filter my places" aria-label="Filter my places">
+    <select id="country" aria-label="Country"></select>
+    <select id="region" aria-label="Region"></select>
+    <select id="city" aria-label="City"></select>
     <select id="type" aria-label="Type of place"><option value="">All types</option></select>
     <div class="row">
       <select id="year" aria-label="Year"></select>
@@ -35,6 +38,13 @@
       <button id="importBtn">Import backup</button>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
     </div>
+  </aside>
+
+  <!-- Wishlist: places still to visit -->
+  <aside id="wish" class="panel glass min">
+    <div class="head"><h2 id="wTitle">⭐ Wishlist</h2><button id="wToggle" aria-label="Open wishlist">▼</button></div>
+    <form id="wForm" class="row"><input id="wInput" placeholder="A place to visit" aria-label="A place to visit" maxlength="100" required><button class="primary">Add</button></form>
+    <ul id="wList"></ul>
   </aside>
 
   <!-- Selected pin -->
@@ -52,6 +62,9 @@
       <h2 id="formTitle"></h2>
       <label>Title<input id="fTitle" required maxlength="100"></label>
       <label>Type of place<select id="fType"></select></label>
+      <label>City (blank fills automatically)<input id="cityInput"></label>
+      <label>Region<input id="regionInput"></label>
+      <label>Country<input id="countryInput"></label>
       <label>Date visited<input id="fDate" type="date" required></label>
       <label>Note<textarea id="fNote" rows="3"></textarea></label>
       <label id="drop">Drop photos here or tap to choose<input id="fPhotos" type="file" accept="image/*" multiple></label>
@@ -70,6 +83,6 @@
 
   <div id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
