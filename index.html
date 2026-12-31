@@ -5,19 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My Travel Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <div id="map"></div>
-
-  <!-- Top bar: list toggle, place search, theme -->
-  <header class="bar glass">
-    <button id="listBtn" aria-label="Show my places">☰</button>
-    <form id="geoForm">
-      <input id="geo" type="search" placeholder="Search a location" aria-label="Search a location" enterkeyhint="search">
-    </form>
-    <ul id="geoResults" class="glass"></ul>
-  </header>
 
   <!-- Map switches: highlights and day/night -->
   <div class="tools glass">
@@ -26,7 +17,7 @@
   </div>
 
   <!-- Timeline: sidebar on desktop, bottom sheet on phones -->
-  <aside id="side" class="panel glass" hidden>
+  <aside id="side" class="panel glass">
     <div class="head"><h1>My Travel Map</h1><button data-close="side" aria-label="Close">✕</button></div>
     <input id="filter" type="search" placeholder="Filter my places" aria-label="Filter my places">
     <select id="country" aria-label="Country"></select>
@@ -47,6 +38,13 @@
 
   <!-- Wishlist: places still to visit -->
   <aside id="wish" class="panel glass min">
+  <header class="searchbar">
+    <button id="listBtn" aria-label="Show my places">☰</button>
+    <form id="geoForm">
+      <input id="geo" type="search" placeholder="Search a location" aria-label="Search a location" enterkeyhint="search">
+    </form>
+    <ul id="geoResults" ></ul>
+  </header>
     <div class="head"><h2 id="wTitle">⭐ Wishlist</h2><button id="wToggle" aria-label="Open wishlist">▼</button></div>
     <form id="wForm" class="row"><input id="wInput" placeholder="A place to visit" aria-label="A place to visit" maxlength="100" required><button class="primary">Add</button></form>
     <ul id="wList"></ul>
@@ -88,6 +86,6 @@
 
   <div id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
