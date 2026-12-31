@@ -221,13 +221,32 @@ function layout() { $('side').hidden = false; collapse(phone.matches); collapse(
 
 /* ---------- Wishlist ---------- */
 let wishes = read('wishlist') || [];
+const wishLayer = L.layerGroup().addTo(map);
+const spotOf = name => Object.hasOwn(WISH_PLACES, name) ? WISH_PLACES[name] : null;
+// Question-mark markers for wishlist places with a known location
+function drawWishMarkers() {
+  wishLayer.clearLayers();
+  wishes.filter(spotOf).forEach(name => {
+    const box = el('div');
+    el('strong', { textContent: name }, box);
+    el('p', { textContent: 'On your wishlist' }, box);
+    el('button', { textContent: 'Pin as visited', onclick: () => { map.closePopup(); openEditor(null, L.latLng(spotOf(name)), name); } }, box);
+    const icon = L.divIcon({ className: 'marker', html: '<span class="wish">❓</span>', iconSize: [36, 36] });
+    L.marker(spotOf(name), { icon, title: name }).bindPopup(box).addTo(wishLayer);
+  });
+}
 function drawWishes() {
   store('wishlist', wishes);
+  drawWishMarkers();
   $('wTitle').textContent = `⭐ Wishlist (${wishes.length})`;
   $('wList').replaceChildren(...wishes.map(name => {
     const li = el('li');
     // Tap the name to find it on the map and pin it
-    el('button', { textContent: name, onclick: () => { collapse(true, 'wish'); $('geo').value = name; $('geoForm').requestSubmit(); } }, li);
+    el('button', { textContent: name, onclick: () => {
+      collapse(true, 'wish');
+      if (spotOf(name)) return map.flyTo(spotOf(name), 15);
+      $('geo').value = name; $('geoForm').requestSubmit();
+    } }, li);
     el('button', { textContent: '✕', ariaLabel: `Remove ${name}`, onclick: () => { wishes = wishes.filter(w => w !== name); drawWishes(); } }, li);
     return li;
   }));
@@ -238,6 +257,8 @@ function addWishes(names) {
 }
 $('wForm').onsubmit = e => { e.preventDefault(); addWishes([$('wInput').value]); $('wForm').reset(); };
 drawWishes();
+// Add the directory once, so places you remove stay removed
+if (!read('wishSeed')) { addWishes(Object.keys(WISH_PLACES)); store('wishSeed', true); }
 
 /* ---------- Pin card and lightbox ---------- */
 function showCard(p) {
