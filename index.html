@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My Travel Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div id="map"></div>
@@ -16,10 +16,14 @@
     <form id="geoForm">
       <input id="geo" type="search" placeholder="Search a location" aria-label="Search a location" enterkeyhint="search">
     </form>
-    <button id="hlBtn" type="button" aria-label="Show or hide city highlights" title="Show or hide city highlights">🖍️</button>
-    <button id="themeBtn" aria-label="Toggle light or dark mode">◐</button>
     <ul id="geoResults" class="glass"></ul>
   </header>
+
+  <!-- Map switches: highlights and day/night -->
+  <div class="tools glass">
+    <button id="hlBtn" type="button" aria-label="Show or hide city highlights" title="Show or hide city highlights">🖍️</button>
+    <button id="themeBtn" aria-label="Toggle light or dark mode">◐</button>
+  </div>
 
   <!-- Timeline: sidebar on desktop, bottom sheet on phones -->
   <aside id="side" class="panel glass" hidden>
@@ -84,6 +88,6 @@
 
   <div id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

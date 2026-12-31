@@ -116,3 +116,9 @@ dialog::backdrop { background:rgba(0,0,0,.45); }
   .bar, body:has(#side:not([hidden])) .bar { left:12px; top:calc(12px + env(safe-area-inset-top)); transform:none; width:340px; }
   #side { top:calc(78px + env(safe-area-inset-top)); }
 }
+
+/* Map switches, apart from the search bar */
+.tools { position:fixed; z-index:15; top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); display:flex; gap:6px; padding:6px; border-radius:18px; }
+@media (max-width:760px), (max-width:1000px) and (max-height:500px) {
+  .tools { top:calc(76px + env(safe-area-inset-top)); right:10px; }
+}
