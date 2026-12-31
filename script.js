@@ -113,6 +113,7 @@ async function locate() {
     await new Promise(done => setTimeout(done, 1100));
   }
   locating = false;
+  fetchOutlines();
 }
 // Choosing a place filters the list and zooms the map to what's left
 PLACE.forEach(k => $(k).onchange = () => {
@@ -127,6 +128,7 @@ $('type').append(...typeOptions());
 $('fType').append(...typeOptions());
 function render() {
   fillPlaces();
+  drawOutlines();
   const years = [...new Set(pins.map(p => p.date.slice(0, 4)))].sort().reverse();
   const chosen = $('year').value;
   $('year').replaceChildren(new Option('All years', ''), ...years.map(y => new Option(y, y)));
@@ -397,6 +399,54 @@ $('importFile').onchange = async e => {
     locate();
   } catch (err) { toast('Import failed. Choose a backup made by this app.'); }
 };
+
+/* ---------- Visited city outlines ---------- */
+const outlineLayer = L.layerGroup().addTo(map);
+let shapes = {}, outlining = false;
+try { shapes = JSON.parse(localStorage.getItem('outlines')) || {}; } catch (e) {}
+const cityKey = p => p.city ? [p.city, p.region, p.country].filter(Boolean).join(', ') : '';
+const visitedCities = () => [...new Set(pins.map(cityKey).filter(Boolean))].sort();
+
+// Draws the saved boundaries and a colour legend, following the location filters
+function drawOutlines() {
+  outlineLayer.clearLayers();
+  $('legend').replaceChildren();
+  const shown = new Set(pins.filter(inPlace).map(cityKey));
+  visitedCities().forEach((key, i) => {
+    if (!shown.has(key)) return;
+    const color = `hsl(${Math.round(i * 137.5) % 360}, 75%, 45%)`;   // well-spread hues
+    // Not interactive, so tapping inside a city still adds a pin
+    if (shapes[key]) L.geoJSON(shapes[key], { interactive: false, style: { color, weight: 2, fillOpacity: 0.2 } }).addTo(outlineLayer);
+    const chip = el('button', { type: 'button', textContent: key.split(',')[0], title: key }, $('legend'));
+    chip.style.borderLeft = `10px solid ${color}`;
+    chip.onclick = () => {
+      if (!shapes[key]) return toast('No outline available for this city yet.');
+      if (phone.matches) collapse(true);
+      map.fitBounds(L.geoJSON(shapes[key]).getBounds());
+    };
+  });
+}
+
+// Download any boundary not saved yet, one per second (Nominatim's limit)
+async function fetchOutlines() {
+  if (outlining) return;
+  outlining = true;
+  const tried = new Set();
+  let key;
+  while ((key = visitedCities().find(k => !(k in shapes) && !tried.has(k)))) {
+    tried.add(key);
+    await new Promise(done => setTimeout(done, 1100));
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&polygon_geojson=1&polygon_threshold=0.001&accept-language=en&q=' + encodeURIComponent(key));
+      if (!r.ok) throw new Error(r.status);
+      const hit = (await r.json()).find(f => f.geojson && f.geojson.type.endsWith('Polygon'));
+      shapes[key] = hit ? hit.geojson : null;
+      try { localStorage.setItem('outlines', JSON.stringify(shapes)); } catch (e) {}
+      drawOutlines();
+    } catch (e) { toast('Could not load some city outlines. Reload to try again.'); break; }
+  }
+  outlining = false;
+}
 
 /* ---------- Start ---------- */
 layout();

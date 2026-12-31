@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My Travel Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div id="map"></div>
@@ -27,6 +27,7 @@
     <select id="country" aria-label="Country"></select>
     <select id="region" aria-label="Region"></select>
     <select id="city" aria-label="City"></select>
+    <div id="legend" aria-label="Visited cities"></div>
     <select id="type" aria-label="Type of place"><option value="">All types</option></select>
     <div class="row">
       <select id="year" aria-label="Year"></select>
@@ -83,6 +84,6 @@
 
   <div id="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
