@@ -235,27 +235,50 @@ function drawWishMarkers() {
     L.marker(spotOf(name), { icon, title: name }).bindPopup(box).addTo(wishLayer);
   });
 }
+// Types you pick for places you add yourself
+let ownTypes = read('wishTypes') || {};
+const wishType = name => {
+  const t = ownTypes[name] || (Object.hasOwn(WISH_TYPES, name) && WISH_TYPES[name]);
+  return Object.hasOwn(TYPES, t) ? t : 'other';
+};
+function wishRow(name) {
+  const li = el('li');
+  // Tap the name to see it on the map (or search for it if it has no location)
+  el('button', { textContent: name + (spotOf(name) ? '' : ' (no map pin)'), onclick: () => {
+    collapse(true, 'wish');
+    if (spotOf(name)) return map.flyTo(spotOf(name), 15);
+    $('geo').value = name; $('geoForm').requestSubmit();
+  } }, li);
+  el('button', { textContent: '✕', ariaLabel: `Remove ${name}`, onclick: () => { wishes = wishes.filter(w => w !== name); drawWishes(); } }, li);
+  return li;
+}
 function drawWishes() {
   store('wishlist', wishes);
   drawWishMarkers();
   $('wTitle').textContent = `⭐ Wishlist (${wishes.length})`;
-  $('wList').replaceChildren(...wishes.map(name => {
-    const li = el('li');
-    // Tap the name to find it on the map and pin it
-    el('button', { textContent: name, onclick: () => {
-      collapse(true, 'wish');
-      if (spotOf(name)) return map.flyTo(spotOf(name), 15);
-      $('geo').value = name; $('geoForm').requestSubmit();
-    } }, li);
-    el('button', { textContent: '✕', ariaLabel: `Remove ${name}`, onclick: () => { wishes = wishes.filter(w => w !== name); drawWishes(); } }, li);
-    return li;
-  }));
+  // One heading per type, names in alphabetical order underneath
+  const rows = [];
+  Object.entries(TYPES).forEach(([key, [icon, label]]) => {
+    const group = wishes.filter(w => wishType(w) === key).sort((a, b) => a.localeCompare(b));
+    if (group.length) rows.push(el('li', { textContent: `${icon} ${label} (${group.length})`, className: 'group' }), ...group.map(wishRow));
+  });
+  $('wList').replaceChildren(...rows);
 }
 function addWishes(names) {
   wishes = [...new Set(wishes.concat(names.filter(n => typeof n === 'string' && n.trim()).map(n => n.trim())))];
   drawWishes();
 }
-$('wForm').onsubmit = e => { e.preventDefault(); addWishes([$('wInput').value]); $('wForm').reset(); };
+$('wType').append(...typeOptions());
+$('wType').value = 'other';
+$('wForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('wInput').value.trim();
+  if (!name) return;
+  ownTypes[name] = $('wType').value;
+  store('wishTypes', ownTypes);
+  addWishes([name]);
+  $('wInput').value = '';
+};
 drawWishes();
 // Add the directory once, so places you remove stay removed
 if (!read('wishSeed')) { addWishes(Object.keys(WISH_PLACES)); store('wishSeed', true); }
@@ -485,6 +508,15 @@ let highlightsSaved;
 try { highlightsSaved = localStorage.getItem('highlights'); } catch (e) {}
 setHighlights(highlightsSaved !== 'off');
 $('hlBtn').onclick = () => setHighlights(!map.hasLayer(outlineLayer));
+
+/* ---------- Question marks on/off (remembered) ---------- */
+function setWishMarks(on) {
+  if (on) wishLayer.addTo(map); else wishLayer.remove();
+  $('qBtn').setAttribute('aria-pressed', on);
+  store('wishMarks', on);
+}
+setWishMarks(read('wishMarks') !== false);
+$('qBtn').onclick = () => setWishMarks(!map.hasLayer(wishLayer));
 
 /* ---------- Start ---------- */
 layout();
