@@ -407,23 +407,29 @@ try { shapes = JSON.parse(localStorage.getItem('outlines')) || {}; } catch (e) {
 const cityKey = p => p.city ? [p.city, p.region, p.country].filter(Boolean).join(', ') : '';
 const visitedCities = () => [...new Set(pins.map(cityKey).filter(Boolean))].sort();
 
-// Draws the saved boundaries and a colour legend, following the location filters
+// Middle of the city's largest piece, so island cities don't get their name out at sea
+function middleOf(shape) {
+  const rings = shape.type === 'Polygon' ? [shape.coordinates[0]] : shape.coordinates.map(c => c[0]);
+  const boxes = rings.map(r => L.latLngBounds(r.map(([lng, lat]) => [lat, lng])));
+  const size = b => (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+  return boxes.sort((a, b) => size(b) - size(a))[0].getCenter();
+}
+
+// Draws each visited city's boundary with its name highlighted in the middle
 function drawOutlines() {
   outlineLayer.clearLayers();
-  $('legend').replaceChildren();
   const shown = new Set(pins.filter(inPlace).map(cityKey));
   visitedCities().forEach((key, i) => {
     if (!shown.has(key)) return;
-    const color = `hsl(${Math.round(i * 137.5) % 360}, 75%, 45%)`;   // well-spread hues
+    const color = `hsl(${Math.round(i * 137.5) % 360}, 75%, 40%)`;   // well-spread hues
+    const shape = shapes[key];
     // Not interactive, so tapping inside a city still adds a pin
-    if (shapes[key]) L.geoJSON(shapes[key], { interactive: false, style: { color, weight: 2, fillOpacity: 0.2 } }).addTo(outlineLayer);
-    const chip = el('button', { type: 'button', textContent: key.split(',')[0], title: key }, $('legend'));
-    chip.style.borderLeft = `10px solid ${color}`;
-    chip.onclick = () => {
-      if (!shapes[key]) return toast('No outline available for this city yet.');
-      if (phone.matches) collapse(true);
-      map.fitBounds(L.geoJSON(shapes[key]).getBounds());
-    };
+    if (shape) L.geoJSON(shape, { interactive: false, style: { color, weight: 3, fillOpacity: 0.22 } }).addTo(outlineLayer);
+    const label = el('span', { textContent: key.split(',')[0] });
+    label.style.background = color;
+    const at = shape ? middleOf(shape) : L.latLngBounds(pins.filter(p => cityKey(p) === key).map(p => [p.lat, p.lng])).getCenter();
+    L.marker(at, { interactive: false, keyboard: false, zIndexOffset: -1000,
+      icon: L.divIcon({ className: 'city-name', html: label, iconSize: [0, 0] }) }).addTo(outlineLayer);
   });
 }
 
