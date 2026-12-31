@@ -454,6 +454,17 @@ async function fetchOutlines() {
   outlining = false;
 }
 
+/* ---------- Highlights on/off (remembered) ---------- */
+function setHighlights(on) {
+  if (on) outlineLayer.addTo(map); else outlineLayer.remove();
+  $('hlBtn').setAttribute('aria-pressed', on);
+  try { localStorage.setItem('highlights', on ? 'on' : 'off'); } catch (e) {}
+}
+let highlightsSaved;
+try { highlightsSaved = localStorage.getItem('highlights'); } catch (e) {}
+setHighlights(highlightsSaved !== 'off');
+$('hlBtn').onclick = () => setHighlights(!map.hasLayer(outlineLayer));
+
 /* ---------- Start ---------- */
 layout();
 
